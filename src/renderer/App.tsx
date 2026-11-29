@@ -27,7 +27,7 @@ const SUPPORT_WHATSAPP_NUMBER = '5511921048695'
 // alguns sistemas. ~3000 chars cabe ~30-40 linhas de log + cabeçalho.
 const SUPPORT_MESSAGE_MAX_CHARS = 3000
 
-function buildSupportUrl(snap: AgentSnapshot): string {
+function buildSupportText(snap: AgentSnapshot): string {
   const lines: string[] = []
   lines.push('Olá, preciso de suporte com o Print Agent.')
   lines.push('')
@@ -57,7 +57,11 @@ function buildSupportUrl(snap: AgentSnapshot): string {
   if (text.length > SUPPORT_MESSAGE_MAX_CHARS) {
     text = text.slice(0, SUPPORT_MESSAGE_MAX_CHARS) + '\n…(mensagem truncada)'
   }
-  return `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`
+  return text
+}
+
+function linkDoWhatsApp(texto: string): string {
+  return `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(texto)}`
 }
 
 const STATUS_BAR_LABEL: Record<AgentSnapshot['status'], string> = {
@@ -271,7 +275,7 @@ export function App(): JSX.Element {
               setForceWizard(false)
               setWizardClosed(true)
             }}
-            onSupport={() => window.open(buildSupportUrl(snap), '_blank', 'noopener,noreferrer')}
+            onSupport={() => window.open(linkDoWhatsApp(buildSupportText(snap)), '_blank', 'noopener,noreferrer')}
             onChangePrinter={() => {
               setForceWizard(false)
               setReselecting(true)
@@ -379,9 +383,13 @@ export function App(): JSX.Element {
 
         <LogsSection
           logs={snap.logs}
-          onSendSupport={() => {
-            window.open(buildSupportUrl(snap), '_blank', 'noopener,noreferrer')
+          onSendSupport={async () => {
+            const texto = buildSupportText(snap)
+            const r = await window.printAgent.enviarSuporte(texto)
+            if (r.resultado === 'sem-rota') void window.printAgent.abrirNoNavegador(linkDoWhatsApp(texto))
+            return r
           }}
+          onAbrirChat={(url) => void window.printAgent.abrirNoNavegador(url)}
         />
       </main>
 

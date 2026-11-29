@@ -79,6 +79,21 @@ export type InstalarImpressoraResult =
   | { ok: true; queueName: string; elevated: boolean }
   | { ok: false; error: string }
 
+export type ResultadoDoSuporte =
+  | { resultado: 'enviado'; url: string }
+  | { resultado: 'sem-rota' }
+  | { resultado: 'sem-internet' }
+
+export const LINK_DO_CHAT = 'https://vendanozap.app/atendimento'
+
+export function linkDoChat(url: unknown): string {
+  return typeof url === 'string' && /^https:\/\/([a-z0-9-]+\.)*vendanozap\.app\//i.test(url) ? url : LINK_DO_CHAT
+}
+
+export function podeAbrirNoNavegador(url: unknown): url is string {
+  return typeof url === 'string' && /^https:\/\/(wa\.me\/|([a-z0-9-]+\.)*vendanozap\.app\/)/i.test(url)
+}
+
 
 // Modo de impressão derivado do driver da impressora selecionada.
 // `escpos`: caminho normal — driver real, agent manda bytes ESC/POS RAW.

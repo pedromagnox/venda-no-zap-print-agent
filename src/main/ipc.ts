@@ -1,4 +1,5 @@
-import { ipcMain, clipboard, type BrowserWindow } from 'electron'
+import { ipcMain, clipboard, shell, type BrowserWindow } from 'electron'
+import { ApiError } from '@lib/api/client'
 import type { AgentState } from './agentState'
 import type { DeviceFingerprint } from '@lib/auth/device'
 import {
@@ -32,7 +33,10 @@ import {
   type PrinterConfig,
   type Preferences,
   type PrinterType,
-  type PrintModeSelection
+  type PrintModeSelection,
+  type ResultadoDoSuporte,
+  linkDoChat,
+  podeAbrirNoNavegador
 } from '@shared/types'
 
 export type IpcDeps = {
@@ -413,6 +417,33 @@ export function registerIpc(deps: IpcDeps, getWindow: () => BrowserWindow | null
       }
     }
   )
+
+  ipcMain.handle('agent:enviarSuporte', async (_e, texto: string): Promise<ResultadoDoSuporte> => {
+    const conn = connections.values().next().value as StoreConnection | undefined
+    if (!conn || typeof texto !== 'string' || !texto.trim()) return { resultado: 'sem-rota' }
+    try {
+      const r = await conn.endpoints.enviarSuporte(texto.slice(0, 4096))
+      if (r?.ok !== true) return { resultado: 'sem-rota' }
+      state.pushLog({ time: nowLogTime(), level: 'info', message: 'Logs enviados ao suporte pelo Chat.' })
+      return { resultado: 'enviado', url: linkDoChat(r.url) }
+    } catch (err) {
+      if (err instanceof ApiError || (err instanceof Error && err.message === 'NOT_CONNECTED')) {
+        state.pushLog({
+          time: nowLogTime(),
+          level: 'warn',
+          message: `O Chat do suporte não recebeu os logs${err instanceof ApiError ? ` (${err.status})` : ''}: eles vão pelo WhatsApp.`
+        })
+        return { resultado: 'sem-rota' }
+      }
+      return { resultado: 'sem-internet' }
+    }
+  })
+
+  ipcMain.handle('agent:abrirNoNavegador', async (_e, url: string): Promise<boolean> => {
+    if (!podeAbrirNoNavegador(url)) return false
+    await shell.openExternal(url)
+    return true
+  })
 
   // v1.12.0: térmica Bluetooth pareada ou USB sem driver, ainda sem fila.
   // A tela pergunta a cada 5 s; o log só ganha linha quando o resumo muda.

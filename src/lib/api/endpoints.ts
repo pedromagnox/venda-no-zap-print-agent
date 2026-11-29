@@ -117,6 +117,10 @@ export class PrintAgentEndpoints {
     return this.api.enviarJson('DELETE', `/api/print-agent/impressoras/${encodeURIComponent(chave)}`)
   }
 
+  enviarSuporte(texto: string): Promise<{ ok?: boolean; url?: string }> {
+    return this.api.postJson('/api/print-agent/suporte', { texto })
+  }
+
   ack(id: string): Promise<void> {
     return this.api.post(`/api/print-queue/${encodeURIComponent(id)}/ack`)
   }

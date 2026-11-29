@@ -6,6 +6,7 @@ import type {
   PrinterConfig,
   Preferences,
   PrintModeSelection,
+  ResultadoDoSuporte,
   SpoolerPrinterInfo
 } from '@shared/types'
 
@@ -68,7 +69,11 @@ const api = {
 
   /** Cria a impressora «Generic / Text Only» na porta (pode abrir a permissão do Windows). */
   instalarImpressora: (item: ImpressoraSemFila): Promise<InstalarImpressoraResult> =>
-    ipcRenderer.invoke('agent:instalarImpressora', item)
+    ipcRenderer.invoke('agent:instalarImpressora', item),
+
+  enviarSuporte: (texto: string): Promise<ResultadoDoSuporte> => ipcRenderer.invoke('agent:enviarSuporte', texto),
+
+  abrirNoNavegador: (url: string): Promise<boolean> => ipcRenderer.invoke('agent:abrirNoNavegador', url)
 }
 
 contextBridge.exposeInMainWorld('printAgent', api)
