@@ -824,9 +824,14 @@ button {
   padding: 12px;
   border-radius: 10px;
   background: #ecf6ed;
-  background: color-mix(in srgb, var(--color-success) 12%, transparent);
   border: 1px solid #b4dbb5;
-  border: 1px solid color-mix(in srgb, var(--color-success) 40%, transparent);
+}
+
+@supports (background: color-mix(in srgb, red 50%, transparent)) {
+  .suporte-enviado {
+    background: color-mix(in srgb, var(--color-success) 12%, transparent);
+    border-color: color-mix(in srgb, var(--color-success) 40%, transparent);
+  }
 }
 
 .suporte-enviado p {
