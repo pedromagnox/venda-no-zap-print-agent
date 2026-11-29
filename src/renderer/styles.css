@@ -818,3 +818,24 @@ button {
   padding: 4px 10px;
   font-size: 0.75rem;
 }
+
+.suporte-enviado {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #ecf6ed;
+  background: color-mix(in srgb, var(--color-success) 12%, transparent);
+  border: 1px solid #b4dbb5;
+  border: 1px solid color-mix(in srgb, var(--color-success) 40%, transparent);
+}
+
+.suporte-enviado p {
+  margin: 0 0 10px;
+  font-weight: 600;
+  color: var(--color-success-text);
+}
+
+.suporte-erro {
+  margin-top: 12px;
+  color: var(--color-error);
+}
