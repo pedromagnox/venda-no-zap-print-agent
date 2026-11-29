@@ -7,6 +7,7 @@ import type {
   PrinterConfig,
   Preferences,
   PrintModeSelection,
+  ResultadoDoSuporte,
   SpoolerPrinterInfo
 } from '@shared/types'
 
@@ -72,7 +73,11 @@ const api = {
     ipcRenderer.invoke('agent:instalarImpressora', item),
 
   abrirConfiguracaoDoWindows: (pagina: PaginaDoWindows): Promise<void> =>
-    ipcRenderer.invoke('agent:abrirConfiguracaoDoWindows', pagina)
+    ipcRenderer.invoke('agent:abrirConfiguracaoDoWindows', pagina),
+
+  enviarSuporte: (texto: string): Promise<ResultadoDoSuporte> => ipcRenderer.invoke('agent:enviarSuporte', texto),
+
+  abrirNoNavegador: (url: string): Promise<boolean> => ipcRenderer.invoke('agent:abrirNoNavegador', url)
 }
 
 contextBridge.exposeInMainWorld('printAgent', api)
