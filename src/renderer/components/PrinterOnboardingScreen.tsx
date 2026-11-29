@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Logo } from './Logo'
-import type {
-  PaperWidth,
-  PrinterConfig,
-  PrinterType,
-  PrintMode,
-  SpoolerPrinterInfo,
-  SpoolerStatus
+import {
+  alvoDaImpressora,
+  type PaperWidth,
+  type PrinterConfig,
+  type PrinterType,
+  type PrintMode,
+  type SpoolerPrinterInfo,
+  type SpoolerStatus
 } from '@shared/types'
 import { describeHostIssue, isPrinterConfigured } from '../lib/printerConfig'
 import { ImpressorasSemFila } from './ImpressorasSemFila'
@@ -19,6 +20,7 @@ type Props = {
   onChange: (next: PrinterConfig) => void
   onTestPrint: () => void
   onContinue: () => void
+  emUso?: Record<string, string>
 }
 
 const TYPES: { value: PrinterType; label: string; pill: 'recommended' | 'advanced' }[] = [
@@ -35,7 +37,8 @@ export function PrinterOnboardingScreen({
   printerDriver = null,
   onChange,
   onTestPrint,
-  onContinue
+  onContinue,
+  emUso = {}
 }: Props): JSX.Element {
   const [spoolerList, setSpoolerList] = useState<SpoolerPrinterInfo[]>([])
   const [spoolerLoading, setSpoolerLoading] = useState(false)
@@ -115,11 +118,17 @@ export function PrinterOnboardingScreen({
               onChange={(e) => onChange({ ...config, spoolerName: e.target.value })}
             >
               <option value="">— Selecione —</option>
-              {spoolerList.map((p) => (
-                <option key={p.name} value={p.name}>
-                  {formatSpoolerOption(p)}
-                </option>
-              ))}
+              {spoolerList
+                .filter(
+                  (p) =>
+                    p.name === config.spoolerName ||
+                    !emUso[alvoDaImpressora({ ...config, type: 'windows_spooler', spoolerName: p.name }) ?? '']
+                )
+                .map((p) => (
+                  <option key={p.name} value={p.name}>
+                    {formatSpoolerOption(p)}
+                  </option>
+                ))}
             </select>
             <ImpressorasSemFila
               onCount={setSemFilaCount}

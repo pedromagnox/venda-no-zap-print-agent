@@ -135,14 +135,13 @@ export function PrinterSection({
             onChange={(e) => onChange({ ...config, spoolerName: e.target.value })}
           >
             <option value="">— Selecione —</option>
-            {spoolerList.map((p) => {
-              const ondeEsta = p.name === config.spoolerName ? undefined : ondeEstaNoWindows(p.name)
-              return (
-                <option key={p.name} value={p.name} disabled={!!ondeEsta}>
-                  {ondeEsta ? `${formatSpoolerOption(p)}  — já está em «${ondeEsta}»` : formatSpoolerOption(p)}
+            {spoolerList
+              .filter((p) => p.name === config.spoolerName || !ondeEstaNoWindows(p.name))
+              .map((p) => (
+                <option key={p.name} value={p.name}>
+                  {formatSpoolerOption(p)}
                 </option>
-              )
-            })}
+              ))}
           </select>
           {mostrarEncontradas && (
             <ImpressorasSemFila
