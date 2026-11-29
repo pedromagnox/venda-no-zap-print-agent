@@ -234,6 +234,7 @@ export function App(): JSX.Element {
           printerDriver={snap.printerDriver}
           onChange={(next) => handleSetPrinter(next, CHAVE_PRINCIPAL)}
           onTestPrint={handleTestPrint}
+          emUso={emUsoForaDe(CHAVE_PRINCIPAL)}
           onContinue={() => {
             setReselecting(false)
             setPrinterOnboardingDone(true)

@@ -92,7 +92,7 @@ export const CHAVE_PRINCIPAL = 'principal'
 /** v1.14.0: impressora a mais neste computador (Bar, 03…). A principal continua em `printer`. */
 export type ImpressoraExtra = { chave: string; config: PrinterConfig; cor?: number }
 
-export const MAXIMO_DE_IMPRESSORAS = 5
+export const MAXIMO_DE_IMPRESSORAS = 4
 export const CORES_DAS_IMPRESSORAS = ['#F47527', '#2563EB', '#7C3AED', '#0F766E', '#DB2777'] as const
 
 export type AgentSnapshot = {
