@@ -26,6 +26,9 @@ export function describeHostIssue(rawHost: string | undefined | null): string | 
     }
     return null
   }
+  if (/^[\d.]+$/.test(host)) {
+    return 'IP incompleto ou errado. Ele tem 4 números separados por ponto, como 192.168.0.100.'
+  }
   // Hostname/mDNS: letras, dígitos, hífen, ponto. Tolerante o suficiente
   // pra aceitar "impressora.local", "pos-58.local", "minhaloja-printer".
   if (/^[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*$/.test(host)) {
