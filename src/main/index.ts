@@ -19,6 +19,7 @@ import {
 } from '@lib/auth/accountsStore'
 import { startMockBackend, type MockHandle } from '@lib/api/mock-backend'
 import { readJsonFile } from '@lib/storage/jsonStore'
+import { ouvirFalhasDeArmazenamento } from '@lib/storage/arquivoSeguro'
 import { openDbWithRecovery, closeDb } from '@lib/storage/db'
 import { LogsStore } from '@lib/logs/logsStore'
 import { TelemetryBuffer } from '@lib/telemetry/buffer'
@@ -209,6 +210,7 @@ if (!gotLock) {
     if (recentLogs.length > 0) {
       state.patch({ logs: recentLogs })
     }
+    ouvirFalhasDeArmazenamento((message) => state.pushLog({ time: formatLogTime(), level: 'warn', message }))
 
     // Emite printer_state_change quando o status muda.
     let prevStatus: AgentStatus = state.get().status

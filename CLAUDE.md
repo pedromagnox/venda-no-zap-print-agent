@@ -189,6 +189,14 @@ Uma instalação atende **N lojas** — o caso do lojista com duas lojas e uma i
 - A largura vem da loja (a mesma para todas).
 - Testes: `node --test scripts/teste-varias-impressoras.mjs`. Teste de verdade feito em xvfb contra servidor falso (10/11): cada pedido saiu na impressora da chave, no modo dela, e o nome repetido voltou com o aviso.
 
+## Gravação segura e nova tentativa de leitura (1.14.7)
+
+- `lib/storage/arquivoSeguro.ts`: `gravarComTroca` grava em `<arquivo>.tmp`, faz `sync()` e troca pelo antigo (`rename`, com até 3 novas tentativas em EPERM/EACCES/EBUSY, o antivírus segurando o destino). Vale para `config/*.json` (`writeJsonFile`) e, desde a 1.14.7, para `secure/*.bin` (`setSecure`), que até a 1.14.6 era gravado direto em cima. O `accounts.bin` é regravado a cada conexão: uma queda no meio deixava o arquivo vazio ou pela metade, e o app pedia o token de novo (suspeita, sem prova, da Parada do Pastel no Windows 7, #1569/#1570/#1716).
+- `lerComNovaTentativa`: a leitura que falha tenta de novo em 200, 600 e 1500 ms. Deu certo depois de falhar = linha de aviso no log; não deu = linha com o tamanho do arquivo e o erro («Não deu para ler config/printer.json (40 bytes): SyntaxError…», «Não deu para decifrar secure/accounts.bin (0 bytes): o arquivo está vazio.»). Depois de desistir, nada mudou: JSON volta o padrão, secure que não decifra volta null (pede o token) e erro de leitura do secure sobe como antes.
+- Secure com 0 bytes conta como falha: decifrar vazio não dá erro no Electron (medido no Linux).
+- As linhas entram no log do app por `ouvirFalhasDeArmazenamento` (boot, `index.ts`); as de antes do log existir (o install id é lido antes) ficam guardadas e entram quando ele começa a ouvir. Vão junto no «Enviar logs ao suporte».
+- Testes: `node --test scripts/teste-armazenamento.mjs` (o `electron` é trocado por um falso num hook de resolve; o teste de controle mostra que a gravação direta é lida pela metade). Teste de verdade: Electron em xvfb reabrindo com o `printer.json` estragado e o `accounts.bin` vazio.
+
 ## Convenções e armadilhas
 
 - **Native modules ficam fora do asar** (`asarUnpack` no `electron-builder.yml`). Ao adicionar outro `.node`, repetir o padrão.
