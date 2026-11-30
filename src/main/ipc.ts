@@ -37,6 +37,7 @@ import {
   type PrintModeSelection,
   type PaginaDoWindows,
   type ResultadoDoSuporte,
+  chatDaLoja,
   linkDoChat,
   podeAbrirNoNavegador
 } from '@shared/types'
@@ -434,13 +435,28 @@ export function registerIpc(deps: IpcDeps, getWindow: () => BrowserWindow | null
       state.pushLog({ time: nowLogTime(), level: 'info', message: 'Logs enviados ao suporte pelo Chat.' })
       return { resultado: 'enviado', url: linkDoChat(r.url) }
     } catch (err) {
-      if (err instanceof ApiError || (err instanceof Error && err.message === 'NOT_CONNECTED')) {
+      if (err instanceof ApiError && err.status === 429) {
+        state.pushLog({
+          time: nowLogTime(),
+          level: 'info',
+          message: 'O Chat do suporte já recebeu relatórios deste computador há pouco (429): não mandei de novo.'
+        })
+        return { resultado: 'enviado', url: chatDaLoja(conn.storeId) }
+      }
+      const vaiPeloWhatsApp =
+        (err instanceof Error && err.message === 'NOT_CONNECTED') ||
+        (err instanceof ApiError &&
+          ((err.status >= 400 && err.status < 500) || (err.status === 503 && err.bodyText.includes('ATENDENTE_INDISPONIVEL'))))
+      if (vaiPeloWhatsApp) {
         state.pushLog({
           time: nowLogTime(),
           level: 'warn',
           message: `O Chat do suporte não recebeu os logs${err instanceof ApiError ? ` (${err.status})` : ''}: eles vão pelo WhatsApp.`
         })
         return { resultado: 'sem-rota' }
+      }
+      if (err instanceof ApiError) {
+        state.pushLog({ time: nowLogTime(), level: 'warn', message: `O Chat do suporte não respondeu (${err.status}): é só tentar de novo.` })
       }
       return { resultado: 'sem-internet' }
     }

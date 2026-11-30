@@ -90,6 +90,10 @@ export function linkDoChat(url: unknown): string {
   return typeof url === 'string' && /^https:\/\/([a-z0-9-]+\.)*vendanozap\.app\//i.test(url) ? url : LINK_DO_CHAT
 }
 
+export function chatDaLoja(storeId: string | null | undefined): string {
+  return storeId && /^[0-9a-f-]{36}$/i.test(storeId) ? `${LINK_DO_CHAT}/${storeId}` : LINK_DO_CHAT
+}
+
 export function podeAbrirNoNavegador(url: unknown): url is string {
   return typeof url === 'string' && /^https:\/\/(wa\.me\/|([a-z0-9-]+\.)*vendanozap\.app\/)/i.test(url)
 }
