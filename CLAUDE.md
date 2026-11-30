@@ -172,6 +172,12 @@ Uma instalação atende **N lojas** — o caso do lojista com duas lojas e uma i
 - A largura vem da loja (a mesma para todas).
 - Testes: `node --test scripts/teste-varias-impressoras.mjs`. Teste de verdade feito em xvfb contra servidor falso (10/11): cada pedido saiu na impressora da chave, no modo dela, e o nome repetido voltou com o aviso.
 
+## «Enviar logs ao suporte» pelo Chat da loja (1.14.6, T-0421; 1.14.8)
+
+- `agent:enviarSuporte` (`ipc.ts`) manda o mesmo relatório de antes (`buildSupportText`, até 4096 caracteres) por `POST /api/print-agent/suporte`, com o token da primeira loja.
+- Resposta, alinhada com o Android 0.1.25 (`Support.kt`): 200 → «Seus logs foram enviados ao suporte com sucesso! Vamos te responder no Chat» e «Abrir Chat 🧑‍💻» no `url` do servidor (só `*.vendanozap.app`, senão o Chat geral); 429 MUITOS_RELATORIOS → a mesma confirmação, no Chat da loja (`chatDaLoja`), porque os anteriores já estão na conversa; 4xx (404 SEM_CONVERSA, 400, rota que não existe) e 503 ATENDENTE_INDISPONIVEL → o WhatsApp de antes (`wa.me`), sem aviso; outro 5xx ou sem resposta → «Não foi possível enviar os logs agora…» e «Tentar de novo». Até a 1.14.7, 429 e 5xx também iam ao WhatsApp.
+- Teste de verdade: Electron em xvfb contra servidor falso, um caso por resposta, com o `shell.openExternal` trocado pelo inspector do main.
+
 ## Gravação segura e nova tentativa de leitura (1.14.7)
 
 - `lib/storage/arquivoSeguro.ts`: `gravarComTroca` grava em `<arquivo>.tmp`, faz `sync()` e troca pelo antigo (`rename`, com até 3 novas tentativas em EPERM/EACCES/EBUSY, o antivírus segurando o destino). Vale para `config/*.json` (`writeJsonFile`) e, desde a 1.14.7, para `secure/*.bin` (`setSecure`), que até a 1.14.6 era gravado direto em cima. O `accounts.bin` é regravado a cada conexão: uma queda no meio deixava o arquivo vazio ou pela metade, e o app pedia o token de novo (suspeita, sem prova, da Parada do Pastel no Windows 7, #1569/#1570/#1716).
