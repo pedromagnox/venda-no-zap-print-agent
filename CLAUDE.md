@@ -211,6 +211,12 @@ Uma instalação atende **N lojas** — o caso do lojista com duas lojas e uma i
 - As linhas entram no log do app por `ouvirFalhasDeArmazenamento` (boot, `index.ts`); as de antes do log existir (o install id é lido antes) ficam guardadas e entram quando ele começa a ouvir. Vão junto no «Enviar logs ao suporte».
 - Testes: `node --test scripts/teste-armazenamento.mjs` (o `electron` é trocado por um falso num hook de resolve; o teste de controle mostra que a gravação direta é lida pela metade). Teste de verdade: Electron em xvfb reabrindo com o `printer.json` estragado e o `accounts.bin` vazio.
 
+## Endereço da impressora de rede (próxima versão depois da 1.14.8)
+
+- `describeHostIssue` (`renderer/lib/printerConfig.ts`) recusa o endereço feito só de números e pontos que não é um IPv4 inteiro: «IP incompleto ou errado. Ele tem 4 números separados por ponto, como 192.168.0.100.». Até a 1.14.8, «192.168.1», «1884158» e «10.0.26100.9711» passavam como nome de host: o app ficava verde e cada pedido falhava em «DNS falhou» (Mrc Burguer, 101 pedidos de 24/11 a 30/11/2026, #1731; Açaí do Recruta, «10.0.26100.9711», o número da versão do Windows).
+- Com o aviso, `isPrinterConfigured` dá falso: o «Continuar» do assistente fica desligado e, com o endereço já salvo, o app abre no assistente. Nome de host (`impressora.local`, `pos-58`) e IP inteiro seguem como antes.
+- Testes: `node --test scripts/teste-endereco-de-rede.mjs`. Teste de verdade: Electron em xvfb com «192.168.1» salvo (assistente com o aviso e o «Continuar» desligado; na 1.14.8 abria direto, sem aviso) e com «192.168.1.50» e «impressora.local» (abre direto).
+
 ## Convenções e armadilhas
 
 - **Native modules ficam fora do asar** (`asarUnpack` no `electron-builder.yml`). Ao adicionar outro `.node`, repetir o padrão.
